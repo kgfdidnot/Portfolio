@@ -98,7 +98,7 @@
   <button class="btn" id="fab" type="button" aria-expanded="false" aria-controls="chat">Ask about me</button>
   <div id="chat" role="dialog" aria-label="Ask about Muhammad Haris" aria-modal="false" hidden>
     <div id="log" aria-live="polite">
-      <p>Hi. Ask me about Muhammad Haris, his projects, studies, or how to get in touch.</p>
+      <p class="assistant">Hi. Ask me about Muhammad Haris, his projects, studies, or how to get in touch.</p>
     </div>
     <form id="ask-form">
       <input id="question" maxlength="500" placeholder="Type a question" aria-label="Your question" required>
@@ -321,6 +321,35 @@
       return paragraph;
     }
 
+    function renderReply(element, text) {
+      const source = String(text || "");
+      const markup = /\*\*([^*]+)\*\*|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s)]+)/g;
+      let cursor = 0;
+      let match;
+      element.replaceChildren();
+      while ((match = markup.exec(source))) {
+        if (match.index > cursor) element.append(document.createTextNode(source.slice(cursor, match.index)));
+        if (match[1]) {
+          const strong = document.createElement("strong");
+          strong.textContent = match[1];
+          element.append(strong);
+        } else {
+          const href = safeUrl(match[3] || match[4]);
+          if (!href) element.append(document.createTextNode(match[0]));
+          else {
+            const link = document.createElement("a");
+            link.href = href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = match[2] || match[4];
+            element.append(link);
+          }
+        }
+        cursor = markup.lastIndex;
+      }
+      if (cursor < source.length) element.append(document.createTextNode(source.slice(cursor)));
+    }
+
     $("#ask-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const input = $("#question");
@@ -332,6 +361,7 @@
       if (history.length > 8) history.splice(0, history.length - 8);
       const wait = addBubble("Typing…", "");
       const button = event.currentTarget.querySelector("button");
+      wait.classList.add("assistant");
       button.disabled = true;
       try {
         const response = await fetch("/api/chat", {
@@ -345,7 +375,7 @@
           history.pop();
           return;
         }
-        wait.textContent = data.reply;
+        renderReply(wait, data.reply);
         history.push({ role: "assistant", content: data.reply.slice(0, 2000) });
         if (history.length > 8) history.splice(0, history.length - 8);
       } catch (error) {
