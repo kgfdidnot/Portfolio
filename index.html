@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muhammad Haris</title>
+  <meta name="description" content="Portfolio of Muhammad Haris, a student in Faisalabad building projects with AI.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body id="top">
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#top" id="logo">Muhammad Haris</a>
+      <div>
+        <a href="#works">Works</a>
+        <a href="#about">About</a>
+        <a href="#experience">Experience</a>
+        <a href="#certificates">Certificates</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+    <header class="hero">
+      <div>
+        <p id="role">Vibe engineering with AI</p>
+        <h1 id="name">Muhammad<br>Haris</h1>
+        <p class="lead"><span id="headline-bold">Building</span> <span id="headline">with AI, learning every day</span></p>
+        <div class="hero-actions">
+          <a class="btn" id="hire" href="mailto:mharis.rmp@gmail.com">Hire me</a>
+          <a class="btn alt" href="#contact">Let's talk</a>
+        </div>
+      </div>
+      <div class="pic">
+        <img id="photo" src="photo.jpg" alt="Black and white portrait of Muhammad Haris">
+      </div>
+    </header>
+  </div>
+
+  <main class="wrap">
+    <p id="banner" class="banner" hidden></p>
+
+    <section id="works">
+      <h2>Works</h2>
+      <div id="works-list"></div>
+    </section>
+
+    <section id="about">
+      <h2>About</h2>
+      <p id="about-text"></p>
+      <h3 class="skills-label">Skills</h3>
+      <p id="skills"></p>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+      <div id="experience-list"></div>
+    </section>
+
+    <section id="certificates">
+      <h2>Certificates</h2>
+      <div id="certificates-list"></div>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p class="soc">
+        <a id="email-link" href="mailto:mharis.rmp@gmail.com">mharis.rmp@gmail.com</a>
+        <a id="linkedin-link" href="https://www.linkedin.com/in/muhammad-h-9b989b454/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a id="github-link" href="https://github.com/kgfdidnot" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+      <form id="contact-form">
+        <label>Your name
+          <input name="name" autocomplete="name" maxlength="80" required>
+        </label>
+        <label>Your email
+          <input name="email" type="email" autocomplete="email" maxlength="120" required>
+        </label>
+        <label>Your message
+          <textarea name="message" rows="5" maxlength="2000" required></textarea>
+        </label>
+        <button class="btn" type="submit">Send message</button>
+        <p id="contact-status" role="status"></p>
+      </form>
+    </section>
+
+    <footer>
+      <p id="footer-line">Muhammad Haris, Faisalabad</p>
+      <p class="soc">
+        <a id="footer-email" href="mailto:mharis.rmp@gmail.com">mharis.rmp@gmail.com</a>
+        <a id="footer-linkedin" href="https://www.linkedin.com/in/muhammad-h-9b989b454/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a id="footer-github" href="https://github.com/kgfdidnot" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </p>
+      <a class="owner-link" href="admin.html">Owner login</a>
+    </footer>
+  </main>
+
+  <button class="btn" id="fab" type="button" aria-expanded="false" aria-controls="chat">Ask about me</button>
+  <div id="chat" role="dialog" aria-label="Ask about Muhammad Haris" aria-modal="false" hidden>
+    <div id="log" aria-live="polite">
+      <p>Hi. Ask me about Muhammad Haris, his projects, studies, or how to get in touch.</p>
+    </div>
+    <form id="ask-form">
+      <input id="question" maxlength="500" placeholder="Type a question" aria-label="Your question" required>
+      <button class="btn" type="submit">Send</button>
+    </form>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const SEED = {
+      profile: {
+        name: "Muhammad Haris",
+        role: "Vibe engineering with AI",
+        headline_bold: "Building",
+        headline: "with AI, learning every day",
+        about: "I am a 2nd year I.C.S student at Students Inn College, Faisalabad. I build projects with AI and I am currently a beginner, learning as I go.",
+        skills: "Vibe engineering with AI",
+        email: "mharis.rmp@gmail.com",
+        linkedin: "https://www.linkedin.com/in/muhammad-h-9b989b454/",
+        github: "https://github.com/kgfdidnot",
+        location: "Faisalabad"
+      },
+      items: [
+        { type: "project", title: "ORISIS Kanban", description: "A team board with sticky notes and swimlanes.", link: "https://vibe-engineering-with-ai-kanban-pro-three.vercel.app/" },
+        { type: "project", title: "StudyMate AI", description: "Subjects, tasks, notes and an AI tutor for students.", link: "https://study-mate-eta-lac.vercel.app/" },
+        { type: "project", title: "Little World Explorers", description: "A small puzzle game.", link: "https://gaming-app-jade.vercel.app/" },
+        { type: "experience", title: "Beginner, currently learning", description: "I.C.S 2nd year, Students Inn College, Faisalabad." }
+      ]
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const cfg = window.PORTFOLIO_CONFIG || {};
+
+    function baseUrl() {
+      return String(cfg.supabaseUrl || "").replace(/\/$/, "");
+    }
+
+    function configured() {
+      return /^https?:\/\//i.test(baseUrl()) && String(cfg.supabaseAnonKey || "").length > 20;
+    }
+
+    function safeUrl(value) {
+      try {
+        const url = new URL(String(value || "").trim());
+        return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function setName(name) {
+      const parts = String(name || "Muhammad Haris").trim().split(/\s+/);
+      const heading = $("#name");
+      heading.replaceChildren();
+      parts.forEach((part, index) => {
+        if (index) heading.append(document.createElement("br"));
+        heading.append(part);
+      });
+      $("#logo").textContent = name || "Muhammad Haris";
+      document.title = (name || "Muhammad Haris") + " | Portfolio";
+    }
+
+    function fillList(selector, items, emptyLabel, linkLabel) {
+      const list = $(selector);
+      list.replaceChildren();
+      if (!items.length) {
+        const note = document.createElement("p");
+        note.textContent = emptyLabel;
+        list.append(note);
+        return;
+      }
+      items.forEach((item) => {
+        const article = document.createElement("article");
+        article.className = "row";
+        const image = safeUrl(item.image_url);
+        if (image) {
+          article.classList.add("has-image");
+          const img = document.createElement("img");
+          img.src = image;
+          img.alt = item.title || "";
+          img.loading = "lazy";
+          article.append(img);
+        }
+        const copy = document.createElement("div");
+        const title = document.createElement("h3");
+        title.textContent = item.title || "";
+        const description = document.createElement("p");
+        description.textContent = item.description || "";
+        copy.append(title, description);
+        article.append(copy);
+        const href = safeUrl(item.link);
+        if (href) {
+          const link = document.createElement("a");
+          link.href = href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = linkLabel;
+          article.append(link);
+        }
+        list.append(article);
+      });
+    }
+
+    function apply(data) {
+      const profile = { ...SEED.profile, ...(data.profile || {}) };
+      setName(profile.name);
+      $("#role").textContent = profile.role || "";
+      $("#headline-bold").textContent = profile.headline_bold || "";
+      $("#headline").textContent = profile.headline || "";
+      $("#about-text").textContent = profile.about || "";
+      $("#skills").textContent = profile.skills || "";
+      const photo = safeUrl(profile.photo_url);
+      $("#photo").src = photo || "photo.jpg";
+      const email = profile.email || SEED.profile.email;
+      const linkedin = safeUrl(profile.linkedin) || SEED.profile.linkedin;
+      const github = safeUrl(profile.github) || SEED.profile.github;
+      $("#hire").href = "mailto:" + email;
+      for (const id of ["email-link", "footer-email"]) {
+        $(("#" + id)).href = "mailto:" + email;
+        $(("#" + id)).textContent = email;
+      }
+      for (const id of ["linkedin-link", "footer-linkedin"]) $(("#" + id)).href = linkedin;
+      for (const id of ["github-link", "footer-github"]) $(("#" + id)).href = github;
+      $("#footer-line").textContent = (profile.name || "Muhammad Haris") + ", " + (profile.location || "Faisalabad");
+      const items = data.items || [];
+      fillList("#works-list", items.filter((item) => item.type === "project"), "Coming soon.", "View project");
+      fillList("#experience-list", items.filter((item) => item.type === "experience"), "Coming soon.", "Open link");
+      fillList("#certificates-list", items.filter((item) => item.type === "certificate"), "Coming soon.", "Verify");
+    }
+
+    async function loadLive() {
+      const headers = {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: "Bearer " + cfg.supabaseAnonKey,
+        Accept: "application/json"
+      };
+      const [profileRes, itemsRes] = await Promise.all([
+        fetch(baseUrl() + "/rest/v1/profile?id=eq.1&select=data", { headers }),
+        fetch(baseUrl() + "/rest/v1/items?select=type,title,description,image_url,link,position&order=position.asc", { headers })
+      ]);
+      if (!profileRes.ok || !itemsRes.ok) throw new Error("load failed");
+      const profileRows = await profileRes.json();
+      const items = await itemsRes.json();
+      return { profile: profileRows[0]?.data || {}, items: Array.isArray(items) ? items : [] };
+    }
+
+    function showBanner(text) {
+      const banner = $("#banner");
+      banner.hidden = !text;
+      banner.textContent = text || "";
+    }
+
+    if (!configured()) apply(SEED);
+    else {
+      loadLive().then(apply).catch(() => {
+        showBanner("Saved portfolio data could not be loaded. Showing the last known details.");
+        apply(SEED);
+      });
+    }
+
+    $("#contact-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const status = $("#contact-status");
+      const form = event.currentTarget;
+      const name = form.name.value.trim();
+      const email = form.email.value.trim();
+      const message = form.message.value.trim();
+      if (!configured()) {
+        status.textContent = "The contact form is not connected yet. Email mharis.rmp@gmail.com instead.";
+        return;
+      }
+      status.textContent = "Sending…";
+      form.querySelector("button").disabled = true;
+      try {
+        const response = await fetch(baseUrl() + "/rest/v1/messages", {
+          method: "POST",
+          headers: {
+            apikey: cfg.supabaseAnonKey,
+            Authorization: "Bearer " + cfg.supabaseAnonKey,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify({ name, email, message })
+        });
+        if (!response.ok) throw new Error("not sent");
+        form.reset();
+        status.textContent = "Message sent. Thank you.";
+      } catch (error) {
+        status.textContent = "Not sent. Please try again, or email mharis.rmp@gmail.com.";
+      } finally {
+        form.querySelector("button").disabled = false;
+      }
+    });
+
+    const chat = $("#chat");
+    const fab = $("#fab");
+    const history = [];
+
+    fab.addEventListener("click", () => {
+      chat.hidden = !chat.hidden;
+      fab.setAttribute("aria-expanded", String(!chat.hidden));
+      if (!chat.hidden) $("#question").focus();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !chat.hidden) {
+        chat.hidden = true;
+        fab.setAttribute("aria-expanded", "false");
+        fab.focus();
+      }
+    });
+
+    function addBubble(text, className) {
+      const paragraph = document.createElement("p");
+      if (className) paragraph.className = className;
+      paragraph.textContent = text;
+      $("#log").append(paragraph);
+      while ($("#log").children.length > 17) $("#log").firstElementChild.remove();
+      $("#log").scrollTop = $("#log").scrollHeight;
+      return paragraph;
+    }
+
+    $("#ask-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const input = $("#question");
+      const question = input.value.trim().slice(0, 500);
+      if (!question) return;
+      input.value = "";
+      addBubble(question, "me");
+      history.push({ role: "user", content: question });
+      if (history.length > 8) history.splice(0, history.length - 8);
+      const wait = addBubble("Typing…", "");
+      const button = event.currentTarget.querySelector("button");
+      button.disabled = true;
+      try {
+        const response = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: history })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || !data.reply) {
+          wait.textContent = data.error || "The assistant could not answer. Please use the contact form.";
+          history.pop();
+          return;
+        }
+        wait.textContent = data.reply;
+        history.push({ role: "assistant", content: data.reply.slice(0, 2000) });
+        if (history.length > 8) history.splice(0, history.length - 8);
+      } catch (error) {
+        wait.textContent = "The chatbot could not be reached. Please use the contact form.";
+        history.pop();
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

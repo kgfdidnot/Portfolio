@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Owner panel | Muhammad Haris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Manrope:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="index.html">Muhammad Haris</a>
+      <div><a href="index.html">View site</a></div>
+    </nav>
+    <h1 class="page-title">Owner panel</h1>
+    <p id="notice" class="banner" hidden></p>
+
+    <section id="login-panel">
+      <h2>Sign in</h2>
+      <p>Only the owner account can change the site. Public sign-up stays off.</p>
+      <form id="login-form">
+        <label>Email
+          <input name="email" type="email" autocomplete="username" value="mharis.rmp@gmail.com" required>
+        </label>
+        <label>Password
+          <input name="password" type="password" autocomplete="current-password" required>
+        </label>
+        <button class="btn" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <div id="app" hidden>
+      <p class="who" id="who"></p>
+      <div class="tabs" role="tablist">
+        <button type="button" data-tab="profile" aria-selected="true">Profile</button>
+        <button type="button" data-tab="project" aria-selected="false">Projects</button>
+        <button type="button" data-tab="experience" aria-selected="false">Experience</button>
+        <button type="button" data-tab="certificate" aria-selected="false">Certificates</button>
+        <button type="button" data-tab="messages" aria-selected="false">Messages</button>
+        <button type="button" id="logout" class="alt">Log out</button>
+      </div>
+
+      <section id="profile-panel">
+        <h2>Profile</h2>
+        <form id="profile-form">
+          <label>Name <input name="name" maxlength="80" required></label>
+          <label>Role <input name="role" maxlength="120" required></label>
+          <label>Headline, bold part <input name="headline_bold" maxlength="80"></label>
+          <label>Headline, rest <input name="headline" maxlength="160"></label>
+          <label>About <textarea name="about" rows="5" maxlength="2000"></textarea></label>
+          <label>Skills <textarea name="skills" rows="3" maxlength="500"></textarea></label>
+          <label>Email <input name="email" type="email" maxlength="120" required></label>
+          <label>LinkedIn URL <input name="linkedin" type="url" maxlength="300"></label>
+          <label>GitHub URL <input name="github" type="url" maxlength="300"></label>
+          <label>Location <input name="location" maxlength="80"></label>
+          <label>Replace photo
+            <input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+          </label>
+          <div class="actions">
+            <button class="btn" type="submit">Save profile</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="item-panel" hidden>
+        <h2 id="item-heading">Projects</h2>
+        <form id="item-form">
+          <input type="hidden" name="id">
+          <input type="hidden" name="type" value="project">
+          <label>Title <input name="title" maxlength="140" required></label>
+          <label>Description <textarea name="description" rows="4" maxlength="2000"></textarea></label>
+          <label id="link-label">Link <input name="link" type="url" maxlength="500" placeholder="https://"></label>
+          <label>Display order <input name="position" type="number" min="0" max="9999" value="0"></label>
+          <label>Image
+            <input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+          </label>
+          <div class="actions">
+            <button class="btn" type="submit" id="item-save">Save project</button>
+            <button class="btn alt" type="button" id="item-cancel" hidden>Cancel edit</button>
+            <button class="btn danger" type="button" id="item-clear-image" hidden>Remove image</button>
+          </div>
+        </form>
+        <div id="item-list"></div>
+      </section>
+
+      <section id="messages-panel" hidden>
+        <h2>Messages</h2>
+        <div id="message-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script>
+    const OWNER = "mharis.rmp@gmail.com";
+    const cfg = window.PORTFOLIO_CONFIG || {};
+    const $ = (selector) => document.querySelector(selector);
+    const state = { session: null, profile: {}, items: [], clearImage: false };
+
+    const labels = {
+      project: ["Projects", "Save project", "project"],
+      experience: ["Experience", "Save experience", "experience entry"],
+      certificate: ["Certificates", "Save certificate", "certificate"]
+    };
+
+    function baseUrl() {
+      return String(cfg.supabaseUrl || "").replace(/\/$/, "");
+    }
+
+    function configured() {
+      return /^https?:\/\//i.test(baseUrl()) && String(cfg.supabaseAnonKey || "").length > 20;
+    }
+
+    function notice(text) {
+      const box = $("#notice");
+      box.hidden = !text;
+      box.textContent = text || "";
+    }
+
+    function safeUrl(value) {
+      const text = String(value || "").trim();
+      if (!text) return "";
+      try {
+        const url = new URL(text);
+        return url.protocol === "http:" || url.protocol === "https:" ? url.href : "";
+      } catch (error) {
+        return "";
+      }
+    }
+
+    function authHeaders(json) {
+      const headers = {
+        apikey: cfg.supabaseAnonKey,
+        Authorization: "Bearer " + (state.session?.access_token || cfg.supabaseAnonKey),
+        Accept: "application/json"
+      };
+      if (json) headers["Content-Type"] = "application/json";
+      return headers;
+    }
+
+    async function errorText(response) {
+      try {
+        const data = await response.json();
+        return data.message || data.error_description || data.msg || data.error || "Request failed.";
+      } catch (error) {
+        return "Request failed.";
+      }
+    }
+
+    function loadSession() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem("portfolio_session") || "null");
+        if (!saved?.access_token || !saved.expires_at) return null;
+        if (saved.expires_at * 1000 < Date.now() + 15000) return null;
+        return saved;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function saveSession(session) {
+      state.session = session;
+      if (session) sessionStorage.setItem("portfolio_session", JSON.stringify(session));
+      else sessionStorage.removeItem("portfolio_session");
+    }
+
+    async function request(path, options) {
+      const response = await fetch(baseUrl() + path, options);
+      if (response.status === 401 || response.status === 403) {
+        throw new Error("You do not have permission for that change.");
+      }
+      if (!response.ok) throw new Error(await errorText(response));
+      if (response.status === 204) return null;
+      const text = await response.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    async function uploadImage(file) {
+      if (!file) return "";
+      if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error("Use a JPEG, PNG, WebP, or GIF image.");
+      if (file.size > 5 * 1024 * 1024) throw new Error("Images must be 5 MB or smaller.");
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+      const path = crypto.randomUUID() + "." + ext;
+      const response = await fetch(baseUrl() + "/storage/v1/object/images/" + path, {
+        method: "POST",
+        headers: {
+          apikey: cfg.supabaseAnonKey,
+          Authorization: "Bearer " + state.session.access_token,
+          "Content-Type": file.type
+        },
+        body: file
+      });
+      if (!response.ok) throw new Error(await errorText(response));
+      return baseUrl() + "/storage/v1/object/public/images/" + path;
+    }
+
+    function showTab(tab) {
+      document.querySelectorAll(".tabs button[data-tab]").forEach((button) => {
+        button.setAttribute("aria-selected", button.dataset.tab === tab ? "true" : "false");
+      });
+      $("#profile-panel").hidden = tab !== "profile";
+      $("#messages-panel").hidden = tab !== "messages";
+      $("#item-panel").hidden = !labels[tab];
+      if (labels[tab]) {
+        $("#item-heading").textContent = labels[tab][0];
+        $("#item-save").textContent = labels[tab][1];
+        $("#link-label").firstChild.textContent = tab === "certificate" ? "Verification link " : "Link ";
+        $("#item-form").type.value = tab;
+        resetItemForm();
+        renderItems();
+      }
+      if (tab === "messages") loadMessages().catch((error) => notice(error.message));
+    }
+
+    function resetItemForm() {
+      const form = $("#item-form");
+      const type = form.type.value;
+      form.reset();
+      form.type.value = type;
+      form.id.value = "";
+      form.position.value = "0";
+      state.clearImage = false;
+      $("#item-cancel").hidden = true;
+      $("#item-clear-image").hidden = true;
+      $("#item-save").textContent = labels[type][1];
+    }
+
+    function renderItems() {
+      const type = $("#item-form").type.value;
+      const list = $("#item-list");
+      const rows = state.items.filter((item) => item.type === type);
+      list.replaceChildren();
+      if (!rows.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "Nothing here yet.";
+        list.append(empty);
+        return;
+      }
+      rows.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+        const description = document.createElement("p");
+        description.textContent = item.description || "";
+        const meta = document.createElement("p");
+        meta.textContent = "Order " + item.position;
+        card.append(title, description, meta);
+        const href = safeUrl(item.link);
+        if (href) {
+          const link = document.createElement("a");
+          link.href = href;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = href;
+          card.append(link);
+        }
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const edit = document.createElement("button");
+        edit.className = "btn alt";
+        edit.type = "button";
+        edit.textContent = "Edit";
+        edit.addEventListener("click", () => startEdit(item));
+        const remove = document.createElement("button");
+        remove.className = "btn danger";
+        remove.type = "button";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", () => removeItem(item));
+        actions.append(edit, remove);
+        card.append(actions);
+        list.append(card);
+      });
+    }
+
+    function startEdit(item) {
+      const form = $("#item-form");
+      form.id.value = item.id;
+      form.type.value = item.type;
+      form.title.value = item.title || "";
+      form.description.value = item.description || "";
+      form.link.value = safeUrl(item.link);
+      form.position.value = item.position || 0;
+      state.clearImage = false;
+      $("#item-cancel").hidden = false;
+      $("#item-clear-image").hidden = !item.image_url;
+      $("#item-save").textContent = "Update";
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function removeItem(item) {
+      const kind = labels[item.type]?.[2] || "item";
+      if (!confirm('Delete "' + (item.title || kind) + '"?')) return;
+      notice("");
+      await request("/rest/v1/items?id=eq." + encodeURIComponent(item.id), { method: "DELETE", headers: authHeaders(false) });
+      state.items = state.items.filter((row) => row.id !== item.id);
+      renderItems();
+      if ($("#item-form").id.value === item.id) resetItemForm();
+    }
+
+    async function loadContent() {
+      const [profileRows, items] = await Promise.all([
+        request("/rest/v1/profile?id=eq.1&select=data", { headers: authHeaders(false) }),
+        request("/rest/v1/items?select=id,type,title,description,image_url,link,position&order=position.asc", { headers: authHeaders(false) })
+      ]);
+      state.profile = profileRows?.[0]?.data || {};
+      state.items = Array.isArray(items) ? items : [];
+      const form = $("#profile-form");
+      ["name", "role", "headline_bold", "headline", "about", "skills", "email", "linkedin", "github", "location"].forEach((key) => {
+        form[key].value = state.profile[key] || "";
+      });
+      if (!form.email.value) form.email.value = OWNER;
+    }
+
+    async function loadMessages() {
+      const rows = await request("/rest/v1/messages?select=id,name,email,message,created_at&order=created_at.desc", {
+        headers: authHeaders(false)
+      });
+      const list = $("#message-list");
+      list.replaceChildren();
+      if (!rows?.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "No messages yet.";
+        list.append(empty);
+        return;
+      }
+      rows.forEach((row) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        const title = document.createElement("h3");
+        title.textContent = row.name || "Visitor";
+        const meta = document.createElement("p");
+        const when = row.created_at ? new Date(row.created_at).toLocaleString() : "";
+        meta.textContent = (row.email || "") + (when ? " · " + when : "");
+        const body = document.createElement("p");
+        body.textContent = row.message || "";
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const remove = document.createElement("button");
+        remove.className = "btn danger";
+        remove.type = "button";
+        remove.textContent = "Delete";
+        remove.addEventListener("click", async () => {
+          if (!confirm("Delete this message?")) return;
+          await request("/rest/v1/messages?id=eq." + encodeURIComponent(row.id), { method: "DELETE", headers: authHeaders(false) });
+          card.remove();
+          if (!$("#message-list").children.length) {
+            const empty = document.createElement("p");
+            empty.textContent = "No messages yet.";
+            list.append(empty);
+          }
+        });
+        actions.append(remove);
+        card.append(title, meta, body, actions);
+        list.append(card);
+      });
+    }
+
+    function openApp() {
+      $("#login-panel").hidden = true;
+      $("#app").hidden = false;
+      $("#who").textContent = "Signed in as " + (state.session.user?.email || OWNER);
+      showTab("profile");
+    }
+
+    async function boot() {
+      if (!configured()) {
+        notice("Add the Supabase URL and anon key in config.js. Run setup.sql in Supabase first.");
+        return;
+      }
+      state.session = loadSession();
+      if (!state.session) return;
+      try {
+        await loadContent();
+        openApp();
+      } catch (error) {
+        saveSession(null);
+        notice(error.message);
+      }
+    }
+
+    $("#login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      notice("");
+      if (!configured()) {
+        notice("Add the Supabase URL and anon key in config.js before signing in.");
+        return;
+      }
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const response = await fetch(baseUrl() + "/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { apikey: cfg.supabaseAnonKey, "Content-Type": "application/json" },
+          body: JSON.stringify({ email: form.email.value.trim(), password: form.password.value })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error_description || data.msg || data.message || "Sign-in failed.");
+        if (String(data.user?.email || "").toLowerCase() !== OWNER) {
+          throw new Error("This account cannot manage the site.");
+        }
+        saveSession(data);
+        await loadContent();
+        openApp();
+      } catch (error) {
+        saveSession(null);
+        notice(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("#logout").addEventListener("click", async () => {
+      if (state.session?.access_token) {
+        await fetch(baseUrl() + "/auth/v1/logout", {
+          method: "POST",
+          headers: { apikey: cfg.supabaseAnonKey, Authorization: "Bearer " + state.session.access_token }
+        }).catch(() => {});
+      }
+      saveSession(null);
+      location.reload();
+    });
+
+    document.querySelectorAll(".tabs button[data-tab]").forEach((button) => {
+      button.addEventListener("click", () => {
+        notice("");
+        showTab(button.dataset.tab);
+      });
+    });
+
+    $("#item-cancel").addEventListener("click", resetItemForm);
+    $("#item-clear-image").addEventListener("click", () => {
+      state.clearImage = true;
+      $("#item-clear-image").textContent = "Image will be removed";
+    });
+
+    $("#profile-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      notice("");
+      const form = event.currentTarget;
+      const button = form.querySelector("button");
+      const linkedin = safeUrl(form.linkedin.value);
+      const github = safeUrl(form.github.value);
+      if (form.linkedin.value.trim() && !linkedin) return notice("LinkedIn must be an http or https link.");
+      if (form.github.value.trim() && !github) return notice("GitHub must be an http or https link.");
+      button.disabled = true;
+      try {
+        let photo = state.profile.photo_url || "";
+        if (form.photo.files[0]) photo = await uploadImage(form.photo.files[0]);
+        const data = {
+          ...state.profile,
+          name: form.name.value.trim(),
+          role: form.role.value.trim(),
+          headline_bold: form.headline_bold.value.trim(),
+          headline: form.headline.value.trim(),
+          about: form.about.value.trim(),
+          skills: form.skills.value.trim(),
+          email: form.email.value.trim(),
+          linkedin,
+          github,
+          location: form.location.value.trim(),
+          photo_url: safeUrl(photo) || photo
+        };
+        const saved = await request("/rest/v1/profile?id=eq.1", {
+          method: "PATCH",
+          headers: { ...authHeaders(true), Prefer: "return=representation" },
+          body: JSON.stringify({ data })
+        });
+        if (!saved?.length) throw new Error("Profile row is missing. Run setup.sql in Supabase.");
+        state.profile = saved[0].data;
+        form.photo.value = "";
+        notice("Profile saved.");
+      } catch (error) {
+        notice(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("#item-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      notice("");
+      const form = event.currentTarget;
+      const link = safeUrl(form.link.value);
+      if (form.link.value.trim() && !link) return notice("The link must start with http:// or https://.");
+      const button = $("#item-save");
+      button.disabled = true;
+      try {
+        const existing = state.items.find((item) => item.id === form.id.value);
+        let imageUrl = existing?.image_url || "";
+        if (state.clearImage) imageUrl = "";
+        if (form.image.files[0]) imageUrl = await uploadImage(form.image.files[0]);
+        const payload = {
+          type: form.type.value,
+          title: form.title.value.trim(),
+          description: form.description.value.trim(),
+          link,
+          image_url: imageUrl,
+          position: Number(form.position.value) || 0
+        };
+        if (form.id.value) {
+          const saved = await request("/rest/v1/items?id=eq." + encodeURIComponent(form.id.value), {
+            method: "PATCH",
+            headers: { ...authHeaders(true), Prefer: "return=representation" },
+            body: JSON.stringify(payload)
+          });
+          if (saved?.[0]) state.items = state.items.map((item) => item.id === saved[0].id ? saved[0] : item);
+        } else {
+          const saved = await request("/rest/v1/items", {
+            method: "POST",
+            headers: { ...authHeaders(true), Prefer: "return=representation" },
+            body: JSON.stringify(payload)
+          });
+          if (saved?.[0]) state.items.push(saved[0]);
+        }
+        state.items.sort((a, b) => a.position - b.position);
+        resetItemForm();
+        renderItems();
+        notice("Saved.");
+      } catch (error) {
+        notice(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    boot();
+  </script>
+</body>
+</html>
