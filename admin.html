@@ -339,6 +339,14 @@
         body.textContent = row.message || "";
         const actions = document.createElement("div");
         actions.className = "actions";
+        const replyEmail = String(row.email || "").trim();
+        if (/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(replyEmail)) {
+          const reply = document.createElement("a");
+          reply.className = "btn alt";
+          reply.href = "mailto:" + replyEmail + "?subject=" + encodeURIComponent("Re: Your message to Muhammad Haris");
+          reply.textContent = "Reply by email";
+          actions.append(reply);
+        }
         const remove = document.createElement("button");
         remove.className = "btn danger";
         remove.type = "button";
