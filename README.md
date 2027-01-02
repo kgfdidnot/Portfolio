@@ -22,6 +22,7 @@ Only the owner account `mharis.rmp@gmail.com` can sign in at `admin.html` and cr
 | `config.js` | Public Supabase URL and anon key |
 | `photo.jpg` | Hero portrait (fallback when no profile photo is uploaded) |
 | `api/chat.js` | Chatbot endpoint |
+| `vercel.json` | Vercel setting: allows `/api/chat` up to 60 seconds |
 | `dev.js` | Dependency-free local server for the site and chat endpoint |
 | `setup.sql` | Tables, access policies, image bucket, starter content |
 | `.env.example` | Names of the server secrets |
@@ -57,7 +58,7 @@ Copy `.env.example` to `.env` for local development. On Vercel, add the same var
 | `OPENROUTER_API_KEY` | Your OpenRouter key |
 | `OPENROUTER_MODEL` | `z-ai/glm-5.3:free` |
 
-The chat function calls that model first. If that model is unavailable or rate-limited, the function tries `openrouter/free` once. Set a different `OPENROUTER_MODEL` if you want another first choice.
+The chat function calls that model first. If that model is unavailable, rate-limited, or returns an empty answer, the function tries `openrouter/free` once. The fallback gets extra token room because some free reasoning models spend part of the budget before writing their visible answer. If every model call fails, the endpoint still replies with a short answer built from the saved portfolio facts (projects, about, skills, contact and so on) and points unknown questions to the contact form. Set a different `OPENROUTER_MODEL` if you want another first choice.
 
 The server also needs these public Supabase values to load current portfolio data:
 
@@ -84,7 +85,7 @@ Open `http://localhost:3000` after starting the server. `node dev.js` reads `.en
 
 1. Import the folder in Vercel. Framework preset: Other. No build command.
 2. Add the four environment variables above.
-3. Deploy.
+3. Deploy. `vercel.json` gives `/api/chat` up to 60 seconds, so the fallback model has time to answer.
 4. Open the site, then open `/admin.html` and sign in with the owner account.
 
 Changing a project, certificate, experience entry, or the profile in the owner panel updates the public page. Deleting asks you to confirm first.

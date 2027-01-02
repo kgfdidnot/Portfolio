@@ -344,8 +344,10 @@
         if (/^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(replyEmail)) {
           const reply = document.createElement("a");
           reply.className = "btn alt";
-          reply.href = "mailto:" + replyEmail + "?subject=" + encodeURIComponent("Re: Your message to Muhammad Haris");
-          reply.textContent = "Reply by email";
+          reply.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(replyEmail) + "&su=" + encodeURIComponent("Re: Your message to Muhammad Haris");
+          reply.target = "_blank";
+          reply.rel = "noopener";
+          reply.textContent = "Reply via Gmail";
           actions.append(reply);
         }
         const remove = document.createElement("button");

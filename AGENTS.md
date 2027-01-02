@@ -33,7 +33,7 @@ Show the email, LinkedIn and GitHub links in the Contact section and footer. Use
 - Contact form saves each valid message to the `messages` table, so it appears in the owner inbox. It never sends visitors to a mailto form.
 - Admin panel (`/admin.html`): owner login; CRUD for projects, certificates and experience; image upload; profile editing; message inbox. Deleting asks for confirmation.
 - Certificates: title, description, image, verification link, display order. When there are none, the section shows a "Coming soon" state.
-- Chatbot: answers questions about the owner through OpenRouter, using only portfolio data. If the answer is unknown, it points to the contact form. Replies are rendered as safe plain text (bold and dashes only).
+- Chatbot: answers questions about the owner through OpenRouter, using only portfolio data. If the answer is unknown, it points to the contact form. If the preferred model and the `openrouter/free` fallback both fail (rate limit, timeout or empty reply), `api/chat.js` returns a short local answer built from the same portfolio facts, and unknown questions still point to the contact form. Replies are rendered as safe plain text (bold and dashes only).
 
 ## Design
 - Original editorial dark layout with motion; the first reference image is inspiration only.
@@ -59,6 +59,7 @@ style.css      shared styles for the public site and owner panel
 config.js      Supabase URL and anon key (public values, loaded by both pages)
 photo.jpg      hero portrait (fallback when profile.photo_url is empty)
 api/chat.js    chatbot endpoint
+vercel.json    gives api/chat.js up to 60 seconds on Vercel
 dev.js         dependency-free local server for the pages and chat endpoint
 setup.sql      tables, access policies, storage bucket
 .env.example   server environment variable names
