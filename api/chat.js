@@ -130,6 +130,7 @@ async function askModel(model, history, facts, signal) {
             "Use only the portfolio JSON below. Do not invent projects, jobs, certificates, skills, or contact details.",
             "If the JSON does not contain the answer, say you do not know and ask the visitor to use the contact form.",
             "Keep the reply short and friendly.",
+            "Use plain text only: short lines, simple dashes for lists, no Markdown, no asterisks for bold, and no headings.",
             "Portfolio JSON:",
             facts
           ].join("\n")

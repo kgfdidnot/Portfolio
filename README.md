@@ -4,9 +4,10 @@ A one-page portfolio with an owner panel and a chatbot. The public site is plain
 
 ## What visitors can do
 
-- Read the profile, works, experience, and certificates.
-- Send a message from the contact form.
+- Read the profile, works, experience, and certificates, with motion and scroll animations throughout.
+- Send a message from the contact form. It is stored in the Supabase `messages` table for the owner.
 - Ask the chatbot about the portfolio. It only answers from the saved portfolio data. If it does not know, it points to the contact form.
+- Use the whole site with a keyboard and on a phone. Heavy motion turns off automatically when the visitor prefers reduced motion.
 
 Only the owner account `mharis.rmp@gmail.com` can sign in at `admin.html` and create, edit, or delete content, upload images, and read messages. Visitors cannot do those things. Supabase Row Level Security enforces that, not just the page.
 
@@ -14,11 +15,12 @@ Only the owner account `mharis.rmp@gmail.com` can sign in at `admin.html` and cr
 
 | File | Purpose |
 |---|---|
-| `index.html` | Public site |
+| `index.html` | Public site markup |
+| `site.js` | Public site logic: live Supabase content, contact form, chat, animations |
 | `admin.html` | Owner panel |
-| `style.css` | Shared styles |
+| `style.css` | Shared styles for the public site and owner panel |
 | `config.js` | Public Supabase URL and anon key |
-| `photo.jpg` | Hero portrait |
+| `photo.jpg` | Hero portrait (fallback when no profile photo is uploaded) |
 | `api/chat.js` | Chatbot endpoint |
 | `dev.js` | Dependency-free local server for the site and chat endpoint |
 | `setup.sql` | Tables, access policies, image bucket, starter content |
@@ -71,6 +73,7 @@ Until `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set, the chatbot answers from t
 ## 3. Run it locally
 
 ```bash
+node --check site.js
 node --check api/chat.js
 node dev.js
 ```
@@ -85,6 +88,12 @@ Open `http://localhost:3000` after starting the server. `node dev.js` reads `.en
 4. Open the site, then open `/admin.html` and sign in with the owner account.
 
 Changing a project, certificate, experience entry, or the profile in the owner panel updates the public page. Deleting asks you to confirm first.
+
+## How the public page gets its content
+
+`index.html` loads `config.js` and then `site.js`. The page first paints the known portfolio facts so it is never blank, then reads the live `profile` and `items` rows from Supabase and re-renders. If Supabase cannot be reached, the fallback facts stay on screen. The contact form inserts into `messages`; the owner reads and deletes those in the admin panel's Messages tab.
+
+Projects without an uploaded image get bespoke CSS artwork chosen by title (a kanban board, a study app, or a puzzle game), with a generic orbit design for other titles. Adding an image in the admin panel replaces that artwork.
 
 ## Check the permissions
 

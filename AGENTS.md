@@ -27,18 +27,22 @@ Show the email, LinkedIn and GitHub links in the Contact section and footer. Use
 | Read messages | No | Yes |
 
 ## Features
-- Hero: name, role, headline, photo, "Hire me" and "Let's talk" buttons.
+- Hero: name, role, headline, photo, "Hire me" and "Explore my work" buttons; "Let's talk" lives in the header and contact section.
 - Sections: Works, About (with skills), Experience, Certificates, Contact.
+- The public page paints the known facts first, then loads the live Supabase profile and items. If Supabase is unreachable it keeps the fallback content.
+- Contact form saves each valid message to the `messages` table, so it appears in the owner inbox. It never sends visitors to a mailto form.
 - Admin panel (`/admin.html`): owner login; CRUD for projects, certificates and experience; image upload; profile editing; message inbox. Deleting asks for confirmation.
-- Certificates: title, description, image, verification link, display order.
-- Chatbot: answers questions about the owner through OpenRouter, using only portfolio data. If the answer is unknown, it points to the contact form.
+- Certificates: title, description, image, verification link, display order. When there are none, the section shows a "Coming soon" state.
+- Chatbot: answers questions about the owner through OpenRouter, using only portfolio data. If the answer is unknown, it points to the contact form. Replies are rendered as safe plain text (bold and dashes only).
 
 ## Design
-- Original layout; the first reference image is inspiration only.
+- Original editorial dark layout with motion; the first reference image is inspiration only.
 - Colors: background `#191a1c`, text `#f4f4f2`, accent `#f0683f`.
 - Fonts: Bricolage Grotesque (headings), Manrope (body).
 - Hero: name and intro on the left, photo in an arched frame on the right; photo stacks on top on mobile.
-- Projects as a clean list. No overlapping elements, no placeholder images.
+- Projects as an editorial list with bespoke CSS art per project. An uploaded `image_url` replaces the art. No placeholder images, no overlapping text.
+- Motion: animated hero entrance, rotating badge, marquee strip, scroll reveals, 3D photo tilt, magnetic buttons, pointer spotlight, scroll progress, custom cursor on fine pointers, mobile menu and chat transitions. Everything heavy is disabled under `prefers-reduced-motion`; content stays visible.
+- The theme uses no extra hue: only charcoal, paper, mute greys and the orange accent (plus a lighter orange tint for hover and error text).
 
 ## Tech stack
 - Frontend: plain HTML, CSS and JavaScript, no build step.
@@ -48,11 +52,12 @@ Show the email, LinkedIn and GitHub links in the Contact section and footer. Use
 
 ## Project structure
 ```
-index.html     public site
-admin.html     owner panel
-style.css      shared styles
-config.js      Supabase URL and anon key (public values)
-photo.jpg      hero portrait
+index.html     public site markup
+site.js        public site logic: Supabase reads, contact form, chat, motion
+admin.html     owner panel (its logic stays inline)
+style.css      shared styles for the public site and owner panel
+config.js      Supabase URL and anon key (public values, loaded by both pages)
+photo.jpg      hero portrait (fallback when profile.photo_url is empty)
 api/chat.js    chatbot endpoint
 dev.js         dependency-free local server for the pages and chat endpoint
 setup.sql      tables, access policies, storage bucket
@@ -73,9 +78,15 @@ README.md      setup and deployment
 - Limit chat message length and history; set a credit limit on the OpenRouter key.
 
 ## Commands
-- Syntax check: `node --check api/chat.js`
+- Syntax check: `node --check site.js` and `node --check api/chat.js`
 - Local run with the chat API: `node dev.js`
 - Optional Vercel environment run: `vercel dev`
+
+## Front-end notes
+- `index.html` must load `config.js` before `site.js`.
+- All database and chat text is rendered with `textContent` / safe DOM nodes. Links and images pass through `safeUrl()` (http/https only).
+- Public Supabase access uses the anon/publishable key only. Reads come from `profile` and `items`; contact inserts go to `messages`.
+- Chat requests still go to `POST /api/chat` with `{ messages: [...] }`, max 500 characters per question and 8 history messages.
 
 ## Definition of done
 - A logged-out visitor cannot create, edit or delete anything, and cannot read messages.
