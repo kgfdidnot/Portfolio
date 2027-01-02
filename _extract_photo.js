@@ -1,0 +1,10 @@
+const fs = require("fs");
+const html = fs.readFileSync("portfolio-preview.html", "utf8");
+const marker = "data:image/jpeg;base64,";
+const start = html.indexOf(marker);
+if (start < 0) throw new Error("photo not found");
+const end = html.indexOf('"', start + marker.length);
+const buf = Buffer.from(html.slice(start + marker.length, end), "base64");
+if (buf[0] !== 0xff || buf[1] !== 0xd8) throw new Error("not a jpeg");
+fs.writeFileSync("photo.jpg", buf);
+console.log("photo.jpg", buf.length);
